@@ -1,0 +1,47 @@
+{
+  "mode": "strict",
+  "rules": {
+    "exec": "confirm",
+    "nodes": "confirm",
+    "write": "confirm",
+    "edit": "confirm",
+    "browser": "confirm",
+    "message": "confirm",
+    "sessions_spawn": "confirm",
+    "read": "allow",
+    "web_fetch": "allow",
+    "canvas": "confirm",
+    "web_search": "allow",
+    "session_status": "allow",
+    "sessions_list": "allow",
+    "feishu_app_scopes": "allow"
+  },
+  "auto_confirm_patterns": [
+    "read.*memory",
+    "read.*SOUL\\.md",
+    "read.*USER\\.md",
+    "session_status",
+    "sessions_list"
+  ],
+  "block_patterns": [
+    "rm -rf /",
+    "rm -rf ~",
+    "sudo.*rm",
+    "dd if=/dev/zero",
+    ":(){:|:&}",
+    "chmod 777 /",
+    "mkfs\\.",
+    "fdisk.*-y"
+  ],
+  "ui": {
+    "host": "0.0.0.0",
+    "port": 8080,
+    "auto_open": true
+  },
+  "logging": {
+    "level": "INFO",
+    "file": "logs/permission-guard.log",
+    "max_size_mb": 10,
+    "backup_count": 5
+  }
+}

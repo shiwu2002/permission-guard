@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Permission Guard - 确认对话框演示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 800px;
+            padding: 40px;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 40px;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            color: #1a1a2e;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 217, 255, 0.4);
+        }
+        
+        .btn-danger {
+            background: #ff4757;
+            color: white;
+        }
+        
+        .log-area {
+            margin-top: 40px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .log-entry {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 13px;
+        }
+        
+        .log-info {
+            background: rgba(0, 217, 255, 0.2);
+            border-left: 3px solid #00d9ff;
+        }
+        
+        .log-success {
+            background: rgba(0, 255, 136, 0.2);
+            border-left: 3px solid #00ff88;
+        }
+        
+        .log-error {
+            background: rgba(255, 71, 87, 0.2);
+            border-left: 3px solid #ff4757;
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal {
+            background: #16213e;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .modal h2 {
+            margin-bottom: 20px;
+            color: #00d9ff;
+        }
+        
+        .modal-info {
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+        }
+        
+        .modal-info p {
+            margin: 8px 0;
+            font-size: 14px;
+        }
+        
+        .modal-info strong {
+            color: #00d9ff;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .modal-actions button {
+            flex: 1;
+        }
+        
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 15px;
+            font-size: 14px;
+            color: #888;
+        }
+        
+        .risk-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .risk-critical { background: #ff6b81; color: white; }
+        .risk-high { background: #ff7f50; color: white; }
+        .risk-medium { background: #ffa502; color: white; }
+        .risk-low { background: #00ff88; color: #1a1a2e; }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛡️ Permission Guard 演示</h1>
+        
+        <div style="text-align: center;">
+            <button class="btn btn-primary" onclick="simulateRead()">📖 模拟读取文件</button>
+            <button class="btn btn-primary" onclick="simulateExec()">💻 模拟执行命令</button>
+            <button class="btn btn-primary" onclick="simulateWrite()">✍️ 模拟写文件</button>
+            <button class="btn btn-danger" onclick="simulateDangerous()">⚠️ 模拟危险操作</button>
+        </div>
+        
+        <div class="log-area" id="logArea">
+            <div class="log-entry log-info">等待操作...</div>
+        </div>
+    </div>
+    
+    <!-- 确认对话框 -->
+    <div id="confirmModal" class="modal-overlay hidden">
+        <div class="modal">
+            <h2>🛡️ 权限请求确认</h2>
+            
+            <div class="modal-info">
+                <p><strong>工具:</strong> <span id="modalTool">-</span></p>
+                <p><strong>风险等级:</strong> <span id="modalRisk" class="risk-badge">-</span></p>
+                <p><strong>参数:</strong></p>
+                <pre id="modalParams" style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: 4px; overflow-x: auto; font-size: 12px;"></pre>
+            </div>
+            
+            <label class="checkbox-label">
+                <input type="checkbox" id="alwaysAllow">
+                总是允许此操作（5 分钟内）
+            </label>
+            
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="confirmAction('allow')">✅ 允许</button>
+                <button class="btn btn-danger" onclick="confirmAction('deny')">❌ 拒绝</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentConfirmation = null;
+        let ws = null;
+        
+        // 连接 WebSocket
+        function connectWebSocket() {
+            ws = new WebSocket('ws://localhost:8765');
+            
+            ws.onopen = () => {
+                addLog('WebSocket 连接成功', 'success');
+            };
+            
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                if (data.type === 'permission_confirmation') {
+                    showConfirmationModal(data.data);
+                }
+            };
+            
+            ws.onerror = (error) => {
+                addLog('WebSocket 错误：' + error, 'error');
+            };
+            
+            ws.onclose = () => {
+                addLog('WebSocket 连接关闭', 'info');
+            };
+        }
+        
+        // 添加日志
+        function addLog(message, type = 'info') {
+            const logArea = document.getElementById('logArea');
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logArea.appendChild(entry);
+            logArea.scrollTop = logArea.scrollHeight;
+        }
+        
+        // 显示确认对话框
+        function showConfirmationModal(callInfo) {
+            currentConfirmation = callInfo;
+            
+            document.getElementById('modalTool').textContent = callInfo.tool_name;
+            
+            const riskEl = document.getElementById('modalRisk');
+            riskEl.textContent = callInfo.risk_level;
+            riskEl.className = `risk-badge risk-${callInfo.risk_level}`;
+            
+            document.getElementById('modalParams').textContent = 
+                JSON.stringify(callInfo.params, null, 2);
+            
+            document.getElementById('confirmModal').classList.remove('hidden');
+            
+            addLog(`权限请求：${callInfo.tool_name} (${callInfo.risk_level})`, 'info');
+        }
+        
+        // 确认操作
+        function confirmAction(action) {
+            if (!currentConfirmation) return;
+            
+            const always = document.getElementById('alwaysAllow').checked;
+            
+            const response = {
+                action: action,
+                always: always,
+                duration: always ? 300 : 0
+            };
+            
+            // 发送响应到 WebSocket
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({
+                    type: 'confirmation_response',
+                    confirmation_id: currentConfirmation.confirmation_id,
+                    response: response
+                }));
+            }
+            
+            addLog(`用户${action === 'allow' ? '允许' : '拒绝'} ${currentConfirmation.tool_name}`, 
+                   action === 'allow' ? 'success' : 'error');
+            
+            document.getElementById('confirmModal').classList.add('hidden');
+            currentConfirmation = null;
+            document.getElementById('alwaysAllow').checked = false;
+        }
+        
+        // 模拟操作
+        function simulateRead() {
+            addLog('模拟：读取 SOUL.md', 'info');
+            fetch('http://localhost:8080/api/allow', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    tool: 'read',
+                    params: { path: 'SOUL.md' },
+                    duration: 60
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                addLog('读取操作已临时允许', 'success');
+            })
+            .catch(err => {
+                addLog('错误：' + err, 'error');
+            });
+        }
+        
+        function simulateExec() {
+            addLog('模拟：执行 ls -la', 'info');
+            // 实际应该触发权限检查
+            addLog('提示：在真实环境中，这会触发确认对话框', 'info');
+        }
+        
+        function simulateWrite() {
+            addLog('模拟：写入 test.txt', 'info');
+            addLog('提示：写文件操作需要确认', 'info');
+        }
+        
+        function simulateDangerous() {
+            addLog('模拟：执行 rm -rf /', 'error');
+            addLog('❌ 此操作被阻止模式拦截', 'error');
+        }
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            connectWebSocket();
+            
+            // 定时重连
+            setInterval(() => {
+                if (!ws || ws.readyState !== WebSocket.OPEN) {
+                    addLog('尝试重新连接 WebSocket...', 'info');
+                    connectWebSocket();
+                }
+            }, 5000);
+        });
+    </script>
+</body>
+</html>

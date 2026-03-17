@@ -1,0 +1,45 @@
+{
+  "name": "permission-guard",
+  "version": "2.0.0",
+  "description": "OpenClaw 权限控制与审计系统 - 保护系统安全，防止信息泄漏和系统损坏",
+  "author": "mengjinzhou",
+  "license": "MIT",
+  "keywords": ["openclaw", "security", "permission", "audit", "guard"],
+  "repository": "https://github.com/your-username/permission-guard",
+  "homepage": "https://github.com/your-username/permission-guard#readme",
+  "bugs": "https://github.com/your-username/permission-guard/issues",
+  "main": "SKILL.md",
+  "scripts": {
+    "start": "./run.sh start",
+    "stop": "./run.sh stop",
+    "restart": "./run.sh restart",
+    "status": "./run.sh status"
+  },
+  "dependencies": {
+    "python": ">=3.8",
+    "flask": ">=3.0.0",
+    "flask-cors": ">=4.0.0",
+    "pydantic": ">=2.0.0",
+    "websockets": ">=12.0.0"
+  },
+  "install": {
+    "bins": ["python3"],
+    "pip": ["-r requirements.txt"]
+  },
+  "config": {
+    "example": "config.example.json",
+    "target": "config.json"
+  },
+  "features": [
+    "系统目录保护",
+    "敏感信息保护",
+    "危险命令拦截",
+    "信息泄漏防护",
+    "实时确认系统",
+    "完整审计日志"
+  ],
+  "screenshots": [
+    "screenshots/web-ui.png",
+    "screenshots/confirmation-modal.png"
+  ]
+}
